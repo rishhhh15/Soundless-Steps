@@ -61,11 +61,13 @@ export class PlayScene {
 
   update(dt, game) {
     if (game.input.wasKeyPressed('Escape') || game.input.wasKeyPressed('KeyM')) {
+      if (game.ui.resultOverlay) game.ui.resultOverlay.classList.add('hidden');
       game.states.switchTo('menu');
       return;
     }
 
     if (game.input.wasKeyPressed('KeyR')) {
+      if (game.ui.resultOverlay) game.ui.resultOverlay.classList.add('hidden');
       this._loadLevel(this.levelIndex);
       if (game.ui.stateLabel) {
         game.ui.stateLabel.textContent = `LVL ${this.levelIndex + 1}`;
@@ -75,6 +77,7 @@ export class PlayScene {
     }
 
     if (this.escaped && (game.input.wasKeyPressed('Enter') || game.input.wasKeyPressed('Space'))) {
+      if (game.ui.resultOverlay) game.ui.resultOverlay.classList.add('hidden');
       this._loadLevel(this.levelIndex + 1);
       return;
     }

@@ -104,6 +104,7 @@ export class StealthLevel {
     this.escapeZones = [];
     this.targets = [];
     this.solids = [];
+    this.staticCanvas = null;
 
     this._parseLayout();
   }
@@ -196,16 +197,46 @@ export class StealthLevel {
     );
   }
 
-  render(ctx) {
-    // Floor tiles & subtle corridor grid
-    ctx.strokeStyle = CONFIG.GRID_COLOR;
-    ctx.lineWidth = 1;
+  _buildStaticLayer() {
+    if (typeof document === 'undefined') return;
+    const offscreen = document.createElement('canvas');
+    offscreen.width = this.width;
+    offscreen.height = this.height;
+    const octx = offscreen.getContext('2d');
+
+    octx.strokeStyle = CONFIG.GRID_COLOR;
+    octx.lineWidth = 1;
     for (let row = 0; row < this.rows; row++) {
       for (let col = 0; col < this.cols; col++) {
-        const x = col * this.tileSize;
-        const y = row * this.tileSize;
-        ctx.strokeRect(x, y, this.tileSize, this.tileSize);
+        octx.strokeRect(col * this.tileSize, row * this.tileSize, this.tileSize, this.tileSize);
       }
+    }
+
+    for (const box of this.solids) {
+      if (box.type === '#') {
+        octx.fillStyle = CONFIG.WALL_COLOR;
+        octx.fillRect(box.x, box.y, box.w, box.h);
+        octx.strokeStyle = CONFIG.WALL_BORDER;
+        octx.lineWidth = 1;
+        octx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
+      } else {
+        octx.fillStyle = CONFIG.OBSTACLE_COLOR;
+        octx.fillRect(box.x + 6, box.y + 6, box.w - 12, box.h - 12);
+        octx.strokeStyle = CONFIG.OBSTACLE_BORDER;
+        octx.lineWidth = 2;
+        octx.strokeRect(box.x + 6, box.y + 6, box.w - 12, box.h - 12);
+      }
+    }
+
+    this.staticCanvas = offscreen;
+  }
+
+  render(ctx) {
+    if (!this.staticCanvas) {
+      this._buildStaticLayer();
+    }
+    if (this.staticCanvas) {
+      ctx.drawImage(this.staticCanvas, 0, 0);
     }
 
     // Movement targets
@@ -229,24 +260,6 @@ export class StealthLevel {
       ctx.strokeStyle = unlocked ? CONFIG.ESCAPE_BORDER : '#475569';
       ctx.lineWidth = 2;
       ctx.strokeRect(zone.x + 4, zone.y + 4, zone.w - 8, zone.h - 8);
-    }
-
-    // Walls and cover obstacles
-    for (const box of this.solids) {
-      if (box.type === '#') {
-        ctx.fillStyle = CONFIG.WALL_COLOR;
-        ctx.fillRect(box.x, box.y, box.w, box.h);
-        ctx.strokeStyle = CONFIG.WALL_BORDER;
-        ctx.lineWidth = 1;
-        ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
-      } else {
-        // Cover obstacle with inset bevel
-        ctx.fillStyle = CONFIG.OBSTACLE_COLOR;
-        ctx.fillRect(box.x + 6, box.y + 6, box.w - 12, box.h - 12);
-        ctx.strokeStyle = CONFIG.OBSTACLE_BORDER;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(box.x + 6, box.y + 6, box.w - 12, box.h - 12);
-      }
     }
   }
 }
