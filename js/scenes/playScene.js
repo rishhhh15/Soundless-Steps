@@ -110,5 +110,22 @@ export class PlayScene {
     this.footsteps.render(ctx);
     this.player.render(ctx, this.escaped);
     this.noise.render(ctx, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+    this._renderTimingHint(ctx);
+  }
+
+  _renderTimingHint(ctx) {
+    if (this.escaped) return;
+
+    const canMove = this.noise.getIntensity() >= 0.32;
+    ctx.save();
+    ctx.font = '14px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = canMove ? 'rgba(94, 234, 212, 0.85)' : 'rgba(251, 191, 36, 0.85)';
+    ctx.fillText(
+      canMove ? 'NOISE WINDOW OPEN — MOVE' : 'QUIET — HOLD POSITION',
+      CONFIG.CANVAS_WIDTH / 2,
+      CONFIG.CANVAS_HEIGHT - 22
+    );
+    ctx.restore();
   }
 }

@@ -1,6 +1,22 @@
 import { CONFIG } from '../core/config.js';
 
 /**
+ * Level One: Two-step stealth layout introducing static obstacles and noise-window timing.
+ */
+export const LEVEL_ONE_LAYOUT = [
+  '####################',
+  '#..................#',
+  '#..................#',
+  '#...####....####...#',
+  '#S..#..O....O..#..E#',
+  '#......O....O......#',
+  '#...####....####...#',
+  '#..................#',
+  '#..................#',
+  '####################',
+];
+
+/**
  * Tile legend:
  * '#' = Solid wall
  * 'O' = Obstacle / cover pillar
@@ -8,21 +24,7 @@ import { CONFIG } from '../core/config.js';
  * 'E' = Escape / extraction zone
  * '.' = Open corridor floor
  */
-const DEFAULT_LAYOUT = [
-  '####################',
-  '#S..#......#......E#',
-  '#...#..OO..#..OO...#',
-  '#......OO.....OO...#',
-  '###.###..#####..####',
-  '#.....#......#.....#',
-  '#..O..#..OO..#..O..#',
-  '#..O.....OO.....O..#',
-  '#.....#......#.....#',
-  '####..#####..###.###',
-  '#........#.........#',
-  '#...OO...#...OO....#',
-  '####################',
-];
+const DEFAULT_LAYOUT = LEVEL_ONE_LAYOUT;
 
 /**
  * Manages the 2D stealth environment layout, rendering, and collision boundaries.
