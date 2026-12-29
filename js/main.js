@@ -1,6 +1,7 @@
 import { Game } from './core/game.js';
 import { PlayScene } from './scenes/playScene.js';
 import { ProgressSystem } from './systems/progressSystem.js';
+import { AudioSystem } from './systems/audioSystem.js';
 
 function bootstrap() {
   const canvas = document.getElementById('game-canvas');
@@ -15,8 +16,22 @@ function bootstrap() {
   const scoreLabel = document.getElementById('hud-score');
   const noiseLabel = document.getElementById('hud-noise-label');
   const noiseBar = document.getElementById('hud-noise-bar');
+  const muteButton = document.getElementById('btn-mute');
+  const volumeSlider = document.getElementById('volume-slider');
 
   const progress = new ProgressSystem(5);
+  const audio = new AudioSystem();
+
+  muteButton.addEventListener('click', () => {
+    audio.unlock();
+    const muted = audio.toggleMute();
+    muteButton.textContent = muted ? 'UNMUTE' : 'MUTE';
+  });
+
+  volumeSlider.addEventListener('input', (e) => {
+    audio.unlock();
+    audio.setVolume(parseFloat(e.target.value));
+  });
   const game = new Game(canvas, {
     fpsLabel,
     stateLabel,
@@ -38,6 +53,7 @@ function bootstrap() {
       const best = progress.getBestScore(i);
       btn.textContent = unlocked ? `L${i + 1}${best > 0 ? ` (${best})` : ''}` : `L${i + 1}`;
       btn.addEventListener('click', () => {
+        audio.unlock();
         game.states.switchTo('play', { levelIndex: i });
       });
       levelSelect.appendChild(btn);
@@ -56,9 +72,10 @@ function bootstrap() {
     },
   });
 
-  game.states.register('play', new PlayScene(progress));
+  game.states.register('play', new PlayScene(progress, audio));
 
   startButton.addEventListener('click', () => {
+    audio.unlock();
     game.states.switchTo('play', { levelIndex: progress.unlockedIndex });
   });
 

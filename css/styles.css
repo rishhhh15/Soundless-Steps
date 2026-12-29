@@ -97,6 +97,25 @@ body {
   transition: width 0.08s linear, background-color 0.2s ease;
 }
 
+.audio-hud {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-btn {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  border-radius: 4px;
+}
+
+#volume-slider {
+  width: 72px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
 .panel {
   pointer-events: auto;
   background: var(--panel-bg);

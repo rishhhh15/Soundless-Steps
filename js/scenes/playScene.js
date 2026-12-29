@@ -24,8 +24,9 @@ const LEVELS = [
  * Stealth gameplay scene with corridors, obstacles, escape route, dynamic noise, footsteps, and hazards.
  */
 export class PlayScene {
-  constructor(progress = null) {
+  constructor(progress = null, audio = null) {
     this.progress = progress;
+    this.audio = audio;
     this.levelIndex = 0;
     this.level = new StealthLevel(LEVELS[this.levelIndex]);
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
@@ -77,6 +78,9 @@ export class PlayScene {
 
     const noiseIntensity = this.noise.update(dt);
     this._updateNoiseHud(game.ui, noiseIntensity);
+    if (this.audio) {
+      this.audio.setAmbienceLevel(noiseIntensity);
+    }
     this.footsteps.update(dt);
     this.hazards.update(dt);
 
@@ -91,22 +95,28 @@ export class PlayScene {
     const step = this.player.update(dt, game.input, this.level, canMove);
     if (step) {
       const exposed = this.footsteps.emitStep(step.x, step.y, step.loudness, noiseIntensity);
+      if (this.audio) {
+        this.audio.playFootstep(!exposed);
+      }
       if (!exposed) {
         this.stealthScore += 10;
       } else {
         this.stealthScore = Math.max(0, this.stealthScore - 15);
+        if (this.audio) this.audio.playDanger();
       }
     }
 
     const newlyCollected = this.level.checkTargets(this.player);
     if (newlyCollected > 0) {
       this.stealthScore += newlyCollected * 50;
+      if (this.audio) this.audio.playChime(false);
     }
 
     const hitHazard = this.hazards.checkCollision(this.player);
     if (hitHazard) {
       this.stealthScore = Math.max(0, this.stealthScore - 30);
       this.player.reset(this.level.spawn.x, this.level.spawn.y);
+      if (this.audio) this.audio.playDanger();
     }
 
     if (game.ui.scoreLabel) {
@@ -126,6 +136,7 @@ export class PlayScene {
     if (this.level.isInsideEscapeZone(this.player)) {
       this.escaped = true;
       this.stealthScore += 100;
+      if (this.audio) this.audio.playChime(true);
       if (this.progress) {
         this.progress.completeLevel(this.levelIndex, this.stealthScore);
       }
