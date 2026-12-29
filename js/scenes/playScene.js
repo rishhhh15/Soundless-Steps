@@ -1,11 +1,17 @@
 import { CONFIG } from '../core/config.js';
-import { StealthLevel, LEVEL_ONE_LAYOUT, LEVEL_TWO_LAYOUT, LEVEL_THREE_LAYOUT } from '../world/level.js';
+import {
+  StealthLevel,
+  LEVEL_ONE_LAYOUT,
+  LEVEL_TWO_LAYOUT,
+  LEVEL_THREE_LAYOUT,
+  LEVEL_FOUR_LAYOUT,
+} from '../world/level.js';
 import { Player } from '../entities/player.js';
 import { NoiseSystem } from '../systems/noiseSystem.js';
 import { FootstepSystem } from '../systems/footstepSystem.js';
 import { HazardSystem } from '../systems/hazardSystem.js';
 
-const LEVELS = [LEVEL_ONE_LAYOUT, LEVEL_TWO_LAYOUT, LEVEL_THREE_LAYOUT];
+const LEVELS = [LEVEL_ONE_LAYOUT, LEVEL_TWO_LAYOUT, LEVEL_THREE_LAYOUT, LEVEL_FOUR_LAYOUT];
 
 /**
  * Stealth gameplay scene with corridors, obstacles, escape route, dynamic noise, footsteps, and hazards.
@@ -33,7 +39,7 @@ export class PlayScene {
     this.player.reset(this.level.spawn.x, this.level.spawn.y);
     this.noise.reset(this.levelIndex >= 1);
     this.footsteps.reset();
-    this.hazards.reset();
+    this.hazards.reset(this.levelIndex >= 3);
     this.escaped = false;
   }
 

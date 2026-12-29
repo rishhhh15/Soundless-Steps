@@ -11,14 +11,25 @@ export class HazardSystem {
       { x: 11 * ts + 8, y: 5 * ts, w: ts - 16, h: ts * 3, period: 4.5, activeDuration: 1.8, timer: 1.5 },
       { x: 5 * ts, y: 9 * ts + 20, w: ts * 2, h: ts - 40, period: 3.8, activeDuration: 1.5, timer: 2.2 },
     ];
+    this.movingHazards = [];
+    this.enableMoving = false;
     this.hitCooldown = 0;
   }
 
-  reset() {
+  reset(enableMoving = false) {
+    this.enableMoving = enableMoving;
     this.hitCooldown = 0;
     for (const h of this.hazards) {
       h.timer = 0;
     }
+
+    const ts = CONFIG.GRID_SIZE;
+    this.movingHazards = enableMoving
+      ? [
+          { x: 3 * ts, y: 5.5 * ts, baseX: 3 * ts, baseY: 5.5 * ts, rangeX: 2.5 * ts, rangeY: 0, speed: 1.8, radius: 14, phase: 0 },
+          { x: 14 * ts, y: 7.5 * ts, baseX: 14 * ts, baseY: 7.5 * ts, rangeX: 0, rangeY: 2.2 * ts, speed: 2.1, radius: 14, phase: 1.2 },
+        ]
+      : [];
   }
 
   update(dt) {
@@ -28,6 +39,12 @@ export class HazardSystem {
 
     for (const h of this.hazards) {
       h.timer = (h.timer + dt) % h.period;
+    }
+
+    for (const m of this.movingHazards) {
+      m.phase += dt * m.speed;
+      m.x = m.baseX + Math.sin(m.phase) * m.rangeX;
+      m.y = m.baseY + Math.sin(m.phase) * m.rangeY;
     }
   }
 
@@ -59,6 +76,16 @@ export class HazardSystem {
         return true;
       }
     }
+
+    for (const m of this.movingHazards) {
+      const dx = entity.x - m.x;
+      const dy = entity.y - m.y;
+      const minDist = r + m.radius;
+      if (dx * dx + dy * dy < minDist * minDist) {
+        this.hitCooldown = 1.0;
+        return true;
+      }
+    }
     return false;
   }
 
@@ -85,6 +112,16 @@ export class HazardSystem {
         ctx.lineWidth = 1;
         ctx.strokeRect(h.x, h.y, h.w, h.h);
       }
+    }
+
+    for (const m of this.movingHazards) {
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(248, 113, 113, 0.85)';
+      ctx.fill();
+      ctx.strokeStyle = '#fecaca';
+      ctx.lineWidth = 2;
+      ctx.stroke();
     }
     ctx.restore();
   }
