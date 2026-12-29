@@ -29,17 +29,22 @@ export class NoiseSystem {
     if (this.phaseTimer >= this.nextShiftTime) {
       this.phaseTimer = 0;
       this.nextShiftTime = this.tightWindows
-        ? 1.4 + Math.random() * 2.0
+        ? 0.9 + Math.random() * 2.2
         : 2.5 + Math.random() * 4.0;
 
       const roll = Math.random();
-      const quietChance = this.tightWindows ? 0.55 : 0.35;
+      const quietChance = this.tightWindows ? 0.6 : 0.35;
       if (roll < quietChance) {
-        this.targetLevel = 0.1 + Math.random() * 0.15; // Quiet
-      } else if (roll < 0.8) {
-        this.targetLevel = 0.35 + Math.random() * 0.25; // Moderate
+        this.targetLevel = 0.08 + Math.random() * 0.16; // Quiet
+      } else if (roll < 0.82) {
+        this.targetLevel = 0.34 + Math.random() * 0.24; // Moderate
       } else {
-        this.targetLevel = 0.7 + Math.random() * 0.28; // Loud spike
+        this.targetLevel = 0.72 + Math.random() * 0.26; // Loud spike
+      }
+
+      // Unpredictable sudden drop or spike in tight-window mode
+      if (this.tightWindows && Math.random() < 0.3) {
+        this.level = this.targetLevel;
       }
     }
 
