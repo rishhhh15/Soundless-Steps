@@ -10,12 +10,22 @@ function bootstrap() {
   const levelSelect = document.getElementById('level-select');
   const fpsLabel = document.getElementById('hud-fps');
   const stateLabel = document.getElementById('hud-state');
+  const objectivesLabel = document.getElementById('hud-objectives');
+  const timerLabel = document.getElementById('hud-timer');
   const scoreLabel = document.getElementById('hud-score');
   const noiseLabel = document.getElementById('hud-noise-label');
   const noiseBar = document.getElementById('hud-noise-bar');
 
   const progress = new ProgressSystem(5);
-  const game = new Game(canvas, { fpsLabel, stateLabel, scoreLabel, noiseLabel, noiseBar });
+  const game = new Game(canvas, {
+    fpsLabel,
+    stateLabel,
+    objectivesLabel,
+    timerLabel,
+    scoreLabel,
+    noiseLabel,
+    noiseBar,
+  });
 
   function renderLevelButtons() {
     levelSelect.innerHTML = '';

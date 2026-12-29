@@ -34,12 +34,14 @@ export class PlayScene {
     this.hazards = new HazardSystem();
     this.escaped = false;
     this.stealthScore = 0;
+    this.elapsedTime = 0;
   }
 
   enter(params = {}) {
     const startIndex = typeof params.levelIndex === 'number' ? params.levelIndex : this.levelIndex;
     this._loadLevel(startIndex);
     this.stealthScore = 0;
+    this.elapsedTime = 0;
   }
 
   _loadLevel(index) {
@@ -50,6 +52,7 @@ export class PlayScene {
     this.footsteps.reset();
     this.hazards.reset(this.levelIndex >= 3, this.levelIndex >= 4);
     this.escaped = false;
+    this.elapsedTime = 0;
   }
 
   update(dt, game) {
@@ -79,6 +82,11 @@ export class PlayScene {
 
     if (this.escaped) return;
 
+    this.elapsedTime += dt;
+    if (game.ui.timerLabel) {
+      game.ui.timerLabel.textContent = `TIME: ${this.elapsedTime.toFixed(1)}s`;
+    }
+
     const canMove = noiseIntensity >= 0.32;
     const step = this.player.update(dt, game.input, this.level, canMove);
     if (step) {
@@ -103,6 +111,16 @@ export class PlayScene {
 
     if (game.ui.scoreLabel) {
       game.ui.scoreLabel.textContent = `STEALTH: ${this.stealthScore}`;
+    }
+    if (game.ui.objectivesLabel) {
+      const total = this.level.targets.length;
+      if (total === 0) {
+        game.ui.objectivesLabel.textContent = 'OBJECTIVE: ESCAPE';
+      } else {
+        const done = this.level.targets.filter((t) => t.collected).length;
+        game.ui.objectivesLabel.textContent =
+          done >= total ? 'OBJECTIVE: ESCAPE' : `TARGETS: ${done}/${total}`;
+      }
     }
 
     if (this.level.isInsideEscapeZone(this.player)) {
@@ -156,6 +174,16 @@ export class PlayScene {
     this.player.render(ctx, this.escaped);
     this.noise.render(ctx, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
     this._renderTimingHint(ctx);
+    this._renderDetectionFeedback(ctx);
+  }
+
+  _renderDetectionFeedback(ctx) {
+    if (!this.footsteps.isInDanger() && this.hazards.hitCooldown <= 0) return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(248, 113, 113, 0.75)';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, CONFIG.CANVAS_WIDTH - 6, CONFIG.CANVAS_HEIGHT - 6);
+    ctx.restore();
   }
 
   _renderTimingHint(ctx) {
