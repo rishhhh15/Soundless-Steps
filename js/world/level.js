@@ -16,11 +16,25 @@ export const LEVEL_ONE_LAYOUT = [
   '####################',
 ];
 
+export const LEVEL_TWO_LAYOUT = [
+  '####################',
+  '#S..#..T....#..T..E#',
+  '#...#..OO...#..OO..#',
+  '#......OO......OO..#',
+  '###.###..#####..####',
+  '#.....#......#.....#',
+  '#..O..#..OO..#..O..#',
+  '#..O.....OO.....O..#',
+  '#.....#......#.....#',
+  '####################',
+];
+
 /**
  * Tile legend:
  * '#' = Solid wall
  * 'O' = Obstacle / cover pillar
  * 'S' = Player spawn
+ * 'T' = Movement target (must collect all to unlock escape)
  * 'E' = Escape / extraction zone
  * '.' = Open corridor floor
  */
@@ -40,6 +54,7 @@ export class StealthLevel {
 
     this.spawn = { x: this.tileSize * 1.5, y: this.tileSize * 1.5 };
     this.escapeZones = [];
+    this.targets = [];
     this.solids = [];
 
     this._parseLayout();
@@ -47,6 +62,7 @@ export class StealthLevel {
 
   _parseLayout() {
     this.escapeZones = [];
+    this.targets = [];
     this.solids = [];
 
     for (let row = 0; row < this.rows; row++) {
@@ -59,6 +75,8 @@ export class StealthLevel {
           this.solids.push({ x, y, w: this.tileSize, h: this.tileSize, type: ch });
         } else if (ch === 'S') {
           this.spawn = { x: x + this.tileSize / 2, y: y + this.tileSize / 2 };
+        } else if (ch === 'T') {
+          this.targets.push({ x, y, w: this.tileSize, h: this.tileSize, collected: false });
         } else if (ch === 'E') {
           this.escapeZones.push({ x, y, w: this.tileSize, h: this.tileSize });
         }
@@ -98,7 +116,29 @@ export class StealthLevel {
     entity.y = Math.max(r, Math.min(this.height - r, entity.y));
   }
 
+  checkTargets(entity) {
+    let newlyCollected = 0;
+    for (const t of this.targets) {
+      if (t.collected) continue;
+      if (
+        entity.x >= t.x &&
+        entity.x <= t.x + t.w &&
+        entity.y >= t.y &&
+        entity.y <= t.y + t.h
+      ) {
+        t.collected = true;
+        newlyCollected += 1;
+      }
+    }
+    return newlyCollected;
+  }
+
+  allTargetsCollected() {
+    return this.targets.every((t) => t.collected);
+  }
+
   isInsideEscapeZone(entity) {
+    if (!this.allTargetsCollected()) return false;
     return this.escapeZones.some(
       (zone) =>
         entity.x >= zone.x &&
@@ -120,11 +160,25 @@ export class StealthLevel {
       }
     }
 
+    // Movement targets
+    for (const t of this.targets) {
+      const cx = t.x + t.w / 2;
+      const cy = t.y + t.h / 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+      ctx.fillStyle = t.collected ? 'rgba(94, 234, 212, 0.25)' : '#fbbf24';
+      ctx.fill();
+      ctx.strokeStyle = t.collected ? '#5eead4' : '#fde68a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
     // Escape zones
+    const unlocked = this.allTargetsCollected();
     for (const zone of this.escapeZones) {
-      ctx.fillStyle = CONFIG.ESCAPE_FILL;
+      ctx.fillStyle = unlocked ? CONFIG.ESCAPE_FILL : 'rgba(139, 155, 180, 0.1)';
       ctx.fillRect(zone.x + 4, zone.y + 4, zone.w - 8, zone.h - 8);
-      ctx.strokeStyle = CONFIG.ESCAPE_BORDER;
+      ctx.strokeStyle = unlocked ? CONFIG.ESCAPE_BORDER : '#475569';
       ctx.lineWidth = 2;
       ctx.strokeRect(zone.x + 4, zone.y + 4, zone.w - 8, zone.h - 8);
     }

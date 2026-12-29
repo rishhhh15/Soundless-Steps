@@ -1,18 +1,21 @@
 import { CONFIG } from '../core/config.js';
-import { StealthLevel } from '../world/level.js';
+import { StealthLevel, LEVEL_ONE_LAYOUT, LEVEL_TWO_LAYOUT } from '../world/level.js';
 import { Player } from '../entities/player.js';
 import { NoiseSystem } from '../systems/noiseSystem.js';
 import { FootstepSystem } from '../systems/footstepSystem.js';
 import { HazardSystem } from '../systems/hazardSystem.js';
+
+const LEVELS = [LEVEL_ONE_LAYOUT, LEVEL_TWO_LAYOUT];
 
 /**
  * Stealth gameplay scene with corridors, obstacles, escape route, dynamic noise, footsteps, and hazards.
  */
 export class PlayScene {
   constructor() {
-    this.level = new StealthLevel();
+    this.levelIndex = 0;
+    this.level = new StealthLevel(LEVELS[this.levelIndex]);
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
-    this.noise = new NoiseSystem();
+    this.noise = new NoiseSystem(false);
     this.footsteps = new FootstepSystem();
     this.hazards = new HazardSystem();
     this.escaped = false;
@@ -20,21 +23,32 @@ export class PlayScene {
   }
 
   enter() {
+    this._loadLevel(this.levelIndex);
+    this.stealthScore = 0;
+  }
+
+  _loadLevel(index) {
+    this.levelIndex = index % LEVELS.length;
+    this.level = new StealthLevel(LEVELS[this.levelIndex]);
     this.player.reset(this.level.spawn.x, this.level.spawn.y);
-    this.noise.reset();
+    this.noise.reset(this.levelIndex === 1);
     this.footsteps.reset();
     this.hazards.reset();
     this.escaped = false;
-    this.stealthScore = 0;
   }
 
   update(dt, game) {
     if (game.input.wasKeyPressed('KeyR')) {
-      this.enter();
+      this._loadLevel(this.levelIndex);
       if (game.ui.stateLabel) {
-        game.ui.stateLabel.textContent = 'PLAYING';
+        game.ui.stateLabel.textContent = `LVL ${this.levelIndex + 1}`;
         game.ui.stateLabel.style.color = '';
       }
+      return;
+    }
+
+    if (this.escaped && (game.input.wasKeyPressed('Enter') || game.input.wasKeyPressed('Space'))) {
+      this._loadLevel(this.levelIndex + 1);
       return;
     }
 
@@ -56,6 +70,11 @@ export class PlayScene {
       }
     }
 
+    const newlyCollected = this.level.checkTargets(this.player);
+    if (newlyCollected > 0) {
+      this.stealthScore += newlyCollected * 50;
+    }
+
     const hitHazard = this.hazards.checkCollision(this.player);
     if (hitHazard) {
       this.stealthScore = Math.max(0, this.stealthScore - 30);
@@ -73,7 +92,8 @@ export class PlayScene {
         game.ui.scoreLabel.textContent = `STEALTH: ${this.stealthScore}`;
       }
       if (game.ui.stateLabel) {
-        game.ui.stateLabel.textContent = 'ESCAPED (R to Restart)';
+        game.ui.stateLabel.textContent =
+          this.levelIndex === 0 ? 'ESCAPED (Enter: Lvl 2)' : 'ESCAPED (R: Restart)';
         game.ui.stateLabel.style.color = '#5eead4';
       }
     } else if (game.ui.stateLabel) {

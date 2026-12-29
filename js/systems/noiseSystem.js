@@ -2,20 +2,22 @@
  * Generates dynamic environmental background noise with varying intensity and timing.
  */
 export class NoiseSystem {
-  constructor() {
+  constructor(tightWindows = false) {
+    this.tightWindows = tightWindows;
     this.level = 0.2; // Normalized 0.0 to 1.0
     this.targetLevel = 0.2;
     this.phaseTimer = 0;
-    this.nextShiftTime = 3.0;
+    this.nextShiftTime = tightWindows ? 2.0 : 3.0;
     this.pulseTimer = 0;
     this.stateLabel = 'QUIET';
   }
 
-  reset() {
+  reset(tightWindows = this.tightWindows) {
+    this.tightWindows = tightWindows;
     this.level = 0.2;
     this.targetLevel = 0.2;
     this.phaseTimer = 0;
-    this.nextShiftTime = 3.0;
+    this.nextShiftTime = tightWindows ? 2.0 : 3.0;
     this.pulseTimer = 0;
     this.stateLabel = 'QUIET';
   }
@@ -26,12 +28,15 @@ export class NoiseSystem {
 
     if (this.phaseTimer >= this.nextShiftTime) {
       this.phaseTimer = 0;
-      this.nextShiftTime = 2.5 + Math.random() * 4.0;
+      this.nextShiftTime = this.tightWindows
+        ? 1.4 + Math.random() * 2.0
+        : 2.5 + Math.random() * 4.0;
 
       const roll = Math.random();
-      if (roll < 0.35) {
-        this.targetLevel = 0.12 + Math.random() * 0.15; // Quiet
-      } else if (roll < 0.75) {
+      const quietChance = this.tightWindows ? 0.55 : 0.35;
+      if (roll < quietChance) {
+        this.targetLevel = 0.1 + Math.random() * 0.15; // Quiet
+      } else if (roll < 0.8) {
         this.targetLevel = 0.35 + Math.random() * 0.25; // Moderate
       } else {
         this.targetLevel = 0.7 + Math.random() * 0.28; // Loud spike
