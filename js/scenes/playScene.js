@@ -3,9 +3,10 @@ import { StealthLevel } from '../world/level.js';
 import { Player } from '../entities/player.js';
 import { NoiseSystem } from '../systems/noiseSystem.js';
 import { FootstepSystem } from '../systems/footstepSystem.js';
+import { HazardSystem } from '../systems/hazardSystem.js';
 
 /**
- * Stealth gameplay scene with corridors, obstacles, escape route, dynamic noise, and footstep detection.
+ * Stealth gameplay scene with corridors, obstacles, escape route, dynamic noise, footsteps, and hazards.
  */
 export class PlayScene {
   constructor() {
@@ -13,6 +14,7 @@ export class PlayScene {
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
     this.noise = new NoiseSystem();
     this.footsteps = new FootstepSystem();
+    this.hazards = new HazardSystem();
     this.escaped = false;
     this.stealthScore = 0;
   }
@@ -21,6 +23,7 @@ export class PlayScene {
     this.player.reset(this.level.spawn.x, this.level.spawn.y);
     this.noise.reset();
     this.footsteps.reset();
+    this.hazards.reset();
     this.escaped = false;
     this.stealthScore = 0;
   }
@@ -29,6 +32,7 @@ export class PlayScene {
     const noiseIntensity = this.noise.update(dt);
     this._updateNoiseHud(game.ui, noiseIntensity);
     this.footsteps.update(dt);
+    this.hazards.update(dt);
 
     if (this.escaped) return;
 
@@ -40,6 +44,15 @@ export class PlayScene {
         this.stealthScore += 10;
       } else {
         this.stealthScore = Math.max(0, this.stealthScore - 15);
+      }
+    }
+
+    if (this.hazards.checkCollision(this.player)) {
+      this.stealthScore = Math.max(0, this.stealthScore - 30);
+      this.player.reset(this.level.spawn.x, this.level.spawn.y);
+      if (game.ui.stateLabel) {
+        game.ui.stateLabel.textContent = 'HAZARD HIT!';
+        game.ui.stateLabel.style.color = '#f87171';
       }
     }
 
@@ -84,6 +97,7 @@ export class PlayScene {
 
   render(ctx) {
     this.level.render(ctx);
+    this.hazards.render(ctx);
     this.footsteps.render(ctx);
     this.player.render(ctx, this.escaped);
     this.noise.render(ctx, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
