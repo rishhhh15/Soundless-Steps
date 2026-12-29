@@ -1,11 +1,11 @@
 import { CONFIG } from '../core/config.js';
-import { StealthLevel, LEVEL_ONE_LAYOUT, LEVEL_TWO_LAYOUT } from '../world/level.js';
+import { StealthLevel, LEVEL_ONE_LAYOUT, LEVEL_TWO_LAYOUT, LEVEL_THREE_LAYOUT } from '../world/level.js';
 import { Player } from '../entities/player.js';
 import { NoiseSystem } from '../systems/noiseSystem.js';
 import { FootstepSystem } from '../systems/footstepSystem.js';
 import { HazardSystem } from '../systems/hazardSystem.js';
 
-const LEVELS = [LEVEL_ONE_LAYOUT, LEVEL_TWO_LAYOUT];
+const LEVELS = [LEVEL_ONE_LAYOUT, LEVEL_TWO_LAYOUT, LEVEL_THREE_LAYOUT];
 
 /**
  * Stealth gameplay scene with corridors, obstacles, escape route, dynamic noise, footsteps, and hazards.
@@ -31,7 +31,7 @@ export class PlayScene {
     this.levelIndex = index % LEVELS.length;
     this.level = new StealthLevel(LEVELS[this.levelIndex]);
     this.player.reset(this.level.spawn.x, this.level.spawn.y);
-    this.noise.reset(this.levelIndex === 1);
+    this.noise.reset(this.levelIndex >= 1);
     this.footsteps.reset();
     this.hazards.reset();
     this.escaped = false;
@@ -93,7 +93,9 @@ export class PlayScene {
       }
       if (game.ui.stateLabel) {
         game.ui.stateLabel.textContent =
-          this.levelIndex === 0 ? 'ESCAPED (Enter: Lvl 2)' : 'ESCAPED (R: Restart)';
+          this.levelIndex < LEVELS.length - 1
+            ? `ESCAPED (Enter: Lvl ${this.levelIndex + 2})`
+            : 'ESCAPED (R: Restart)';
         game.ui.stateLabel.style.color = '#5eead4';
       }
     } else if (game.ui.stateLabel) {
