@@ -85,7 +85,7 @@ export class Player {
       if (this.stepDistance >= this.stepInterval) {
         this.stepDistance -= this.stepInterval;
         const loudness = Math.min(0.85, 0.28 + (speedMag / this.speed) * 0.35);
-        stepEvent = { x: this.x, y: this.y, loudness };
+        stepEvent = { x: this.x, y: this.y, loudness, angle: this.angle };
       }
     } else {
       this.animTime = 0;

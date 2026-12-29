@@ -36,6 +36,7 @@ export class PlayScene {
     this.escaped = false;
     this.stealthScore = 0;
     this.elapsedTime = 0;
+    this.safeWindowBlend = 0;
   }
 
   enter(params = {}) {
@@ -92,9 +93,17 @@ export class PlayScene {
     }
 
     const canMove = noiseIntensity >= 0.32;
+    this.safeWindowBlend += ((canMove ? 1 : 0) - this.safeWindowBlend) * Math.min(1, 6 * dt);
+
     const step = this.player.update(dt, game.input, this.level, canMove);
     if (step) {
-      const exposed = this.footsteps.emitStep(step.x, step.y, step.loudness, noiseIntensity);
+      const exposed = this.footsteps.emitStep(
+        step.x,
+        step.y,
+        step.loudness,
+        noiseIntensity,
+        step.angle
+      );
       if (this.audio) {
         this.audio.playFootstep(!exposed);
       }
@@ -189,12 +198,22 @@ export class PlayScene {
   }
 
   _renderDetectionFeedback(ctx) {
-    if (!this.footsteps.isInDanger() && this.hazards.hitCooldown <= 0) return;
-    ctx.save();
-    ctx.strokeStyle = 'rgba(248, 113, 113, 0.75)';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(3, 3, CONFIG.CANVAS_WIDTH - 6, CONFIG.CANVAS_HEIGHT - 6);
-    ctx.restore();
+    if (this.footsteps.isInDanger() || this.hazards.hitCooldown > 0) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(248, 113, 113, 0.75)';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(3, 3, CONFIG.CANVAS_WIDTH - 6, CONFIG.CANVAS_HEIGHT - 6);
+      ctx.restore();
+      return;
+    }
+
+    if (this.safeWindowBlend > 0.05 && !this.escaped) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(94, 234, 212, ${0.28 * this.safeWindowBlend})`;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, CONFIG.CANVAS_WIDTH - 4, CONFIG.CANVAS_HEIGHT - 4);
+      ctx.restore();
+    }
   }
 
   _renderTimingHint(ctx) {
