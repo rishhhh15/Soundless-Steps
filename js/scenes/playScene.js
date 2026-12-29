@@ -24,7 +24,8 @@ const LEVELS = [
  * Stealth gameplay scene with corridors, obstacles, escape route, dynamic noise, footsteps, and hazards.
  */
 export class PlayScene {
-  constructor() {
+  constructor(progress = null) {
+    this.progress = progress;
     this.levelIndex = 0;
     this.level = new StealthLevel(LEVELS[this.levelIndex]);
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
@@ -35,8 +36,9 @@ export class PlayScene {
     this.stealthScore = 0;
   }
 
-  enter() {
-    this._loadLevel(this.levelIndex);
+  enter(params = {}) {
+    const startIndex = typeof params.levelIndex === 'number' ? params.levelIndex : this.levelIndex;
+    this._loadLevel(startIndex);
     this.stealthScore = 0;
   }
 
@@ -51,6 +53,11 @@ export class PlayScene {
   }
 
   update(dt, game) {
+    if (game.input.wasKeyPressed('Escape') || game.input.wasKeyPressed('KeyM')) {
+      game.states.switchTo('menu');
+      return;
+    }
+
     if (game.input.wasKeyPressed('KeyR')) {
       this._loadLevel(this.levelIndex);
       if (game.ui.stateLabel) {
@@ -101,6 +108,9 @@ export class PlayScene {
     if (this.level.isInsideEscapeZone(this.player)) {
       this.escaped = true;
       this.stealthScore += 100;
+      if (this.progress) {
+        this.progress.completeLevel(this.levelIndex, this.stealthScore);
+      }
       if (game.ui.scoreLabel) {
         game.ui.scoreLabel.textContent = `STEALTH: ${this.stealthScore}`;
       }

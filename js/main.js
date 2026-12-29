@@ -1,21 +1,42 @@
 import { Game } from './core/game.js';
 import { PlayScene } from './scenes/playScene.js';
+import { ProgressSystem } from './systems/progressSystem.js';
 
 function bootstrap() {
   const canvas = document.getElementById('game-canvas');
   const menuOverlay = document.getElementById('menu-overlay');
   const hudOverlay = document.getElementById('hud-overlay');
   const startButton = document.getElementById('btn-start');
+  const levelSelect = document.getElementById('level-select');
   const fpsLabel = document.getElementById('hud-fps');
   const stateLabel = document.getElementById('hud-state');
   const scoreLabel = document.getElementById('hud-score');
   const noiseLabel = document.getElementById('hud-noise-label');
   const noiseBar = document.getElementById('hud-noise-bar');
 
+  const progress = new ProgressSystem(5);
   const game = new Game(canvas, { fpsLabel, stateLabel, scoreLabel, noiseLabel, noiseBar });
+
+  function renderLevelButtons() {
+    levelSelect.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'level-btn';
+      const unlocked = progress.isUnlocked(i);
+      btn.disabled = !unlocked;
+      const best = progress.getBestScore(i);
+      btn.textContent = unlocked ? `L${i + 1}${best > 0 ? ` (${best})` : ''}` : `L${i + 1}`;
+      btn.addEventListener('click', () => {
+        game.states.switchTo('play', { levelIndex: i });
+      });
+      levelSelect.appendChild(btn);
+    }
+  }
 
   game.states.register('menu', {
     enter() {
+      renderLevelButtons();
       menuOverlay.classList.remove('hidden');
       hudOverlay.classList.add('hidden');
     },
@@ -25,10 +46,10 @@ function bootstrap() {
     },
   });
 
-  game.states.register('play', new PlayScene());
+  game.states.register('play', new PlayScene(progress));
 
   startButton.addEventListener('click', () => {
-    game.states.switchTo('play');
+    game.states.switchTo('play', { levelIndex: progress.unlockedIndex });
   });
 
   game.start('menu');

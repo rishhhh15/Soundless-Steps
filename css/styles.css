@@ -139,3 +139,27 @@ button:hover {
 button:active {
   transform: scale(0.98);
 }
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.level-btn {
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  background: rgba(94, 234, 212, 0.14);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.level-btn:hover:not(:disabled) {
+  background: rgba(94, 234, 212, 0.28);
+}
+
+.level-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
