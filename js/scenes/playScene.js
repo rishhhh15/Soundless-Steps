@@ -34,6 +34,7 @@ export class PlayScene {
     this.footsteps = new FootstepSystem();
     this.hazards = new HazardSystem();
     this.escaped = false;
+    this.failed = false;
     this.stealthScore = 0;
     this.elapsedTime = 0;
     this.safeWindowBlend = 0;
@@ -54,6 +55,7 @@ export class PlayScene {
     this.footsteps.reset();
     this.hazards.reset(this.levelIndex >= 3, this.levelIndex >= 4);
     this.escaped = false;
+    this.failed = false;
     this.elapsedTime = 0;
   }
 
@@ -85,7 +87,7 @@ export class PlayScene {
     this.footsteps.update(dt);
     this.hazards.update(dt);
 
-    if (this.escaped) return;
+    if (this.escaped || this.failed) return;
 
     this.elapsedTime += dt;
     if (game.ui.timerLabel) {
@@ -142,6 +144,12 @@ export class PlayScene {
       }
     }
 
+    if (this.footsteps.exposedCount >= 3) {
+      this.failed = true;
+      this._showResult(game.ui, false);
+      return;
+    }
+
     if (this.level.isInsideEscapeZone(this.player)) {
       this.escaped = true;
       this.stealthScore += 100;
@@ -152,13 +160,7 @@ export class PlayScene {
       if (game.ui.scoreLabel) {
         game.ui.scoreLabel.textContent = `STEALTH: ${this.stealthScore}`;
       }
-      if (game.ui.stateLabel) {
-        game.ui.stateLabel.textContent =
-          this.levelIndex < LEVELS.length - 1
-            ? `ESCAPED (Enter: Lvl ${this.levelIndex + 2})`
-            : 'ESCAPED (R: Restart)';
-        game.ui.stateLabel.style.color = '#5eead4';
-      }
+      this._showResult(game.ui, true);
     } else if (game.ui.stateLabel) {
       if (hitHazard || this.hazards.hitCooldown > 0) {
         game.ui.stateLabel.textContent = 'HAZARD HIT!';
@@ -173,6 +175,32 @@ export class PlayScene {
         game.ui.stateLabel.textContent = 'MOVE (MASKED)';
         game.ui.stateLabel.style.color = '#5eead4';
       }
+    }
+  }
+
+  _showResult(ui, won) {
+    if (!ui.resultOverlay) return;
+    ui.resultOverlay.classList.remove('hidden');
+
+    if (ui.resultTitle) {
+      ui.resultTitle.textContent = won ? `LEVEL ${this.levelIndex + 1} ESCAPED` : 'DETECTED';
+      ui.resultTitle.style.color = won ? '#5eead4' : '#f87171';
+    }
+
+    const rank = !won
+      ? 'F'
+      : this.footsteps.exposedCount === 0
+        ? 'S'
+        : this.footsteps.exposedCount === 1
+          ? 'A'
+          : 'B';
+
+    if (ui.resultStats) {
+      ui.resultStats.textContent = `Time: ${this.elapsedTime.toFixed(1)}s | Score: ${this.stealthScore} | Exposed: ${this.footsteps.exposedCount} | Rank: ${rank}`;
+    }
+
+    if (ui.nextButton) {
+      ui.nextButton.style.display = won && this.levelIndex < LEVELS.length - 1 ? '' : 'none';
     }
   }
 
@@ -217,7 +245,7 @@ export class PlayScene {
   }
 
   _renderTimingHint(ctx) {
-    if (this.escaped) return;
+    if (this.escaped || this.failed) return;
 
     const canMove = this.noise.getIntensity() >= 0.32;
     ctx.save();

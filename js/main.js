@@ -18,6 +18,12 @@ function bootstrap() {
   const noiseBar = document.getElementById('hud-noise-bar');
   const muteButton = document.getElementById('btn-mute');
   const volumeSlider = document.getElementById('volume-slider');
+  const resultOverlay = document.getElementById('result-overlay');
+  const resultTitle = document.getElementById('result-title');
+  const resultStats = document.getElementById('result-stats');
+  const nextButton = document.getElementById('btn-next');
+  const retryButton = document.getElementById('btn-retry');
+  const menuButton = document.getElementById('btn-menu');
 
   const progress = new ProgressSystem(5);
   const audio = new AudioSystem();
@@ -40,6 +46,10 @@ function bootstrap() {
     scoreLabel,
     noiseLabel,
     noiseBar,
+    resultOverlay,
+    resultTitle,
+    resultStats,
+    nextButton,
   });
 
   function renderLevelButtons() {
@@ -72,7 +82,23 @@ function bootstrap() {
     },
   });
 
-  game.states.register('play', new PlayScene(progress, audio));
+  const playScene = new PlayScene(progress, audio);
+  game.states.register('play', playScene);
+
+  nextButton.addEventListener('click', () => {
+    resultOverlay.classList.add('hidden');
+    playScene.enter({ levelIndex: playScene.levelIndex + 1 });
+  });
+
+  retryButton.addEventListener('click', () => {
+    resultOverlay.classList.add('hidden');
+    playScene.enter({ levelIndex: playScene.levelIndex });
+  });
+
+  menuButton.addEventListener('click', () => {
+    resultOverlay.classList.add('hidden');
+    game.states.switchTo('menu');
+  });
 
   startButton.addEventListener('click', () => {
     audio.unlock();
