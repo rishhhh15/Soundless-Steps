@@ -14,6 +14,7 @@ export class PlayScene {
     this.noise = new NoiseSystem();
     this.footsteps = new FootstepSystem();
     this.escaped = false;
+    this.stealthScore = 0;
   }
 
   enter() {
@@ -21,6 +22,7 @@ export class PlayScene {
     this.noise.reset();
     this.footsteps.reset();
     this.escaped = false;
+    this.stealthScore = 0;
   }
 
   update(dt, game) {
@@ -30,13 +32,27 @@ export class PlayScene {
 
     if (this.escaped) return;
 
-    const step = this.player.update(dt, game.input, this.level);
+    const canMove = noiseIntensity >= 0.32;
+    const step = this.player.update(dt, game.input, this.level, canMove);
     if (step) {
-      this.footsteps.emitStep(step.x, step.y, step.loudness, noiseIntensity);
+      const exposed = this.footsteps.emitStep(step.x, step.y, step.loudness, noiseIntensity);
+      if (!exposed) {
+        this.stealthScore += 10;
+      } else {
+        this.stealthScore = Math.max(0, this.stealthScore - 15);
+      }
+    }
+
+    if (game.ui.scoreLabel) {
+      game.ui.scoreLabel.textContent = `STEALTH: ${this.stealthScore}`;
     }
 
     if (this.level.isInsideEscapeZone(this.player)) {
       this.escaped = true;
+      this.stealthScore += 100;
+      if (game.ui.scoreLabel) {
+        game.ui.scoreLabel.textContent = `STEALTH: ${this.stealthScore}`;
+      }
       if (game.ui.stateLabel) {
         game.ui.stateLabel.textContent = 'ESCAPED';
         game.ui.stateLabel.style.color = '#5eead4';
@@ -45,9 +61,12 @@ export class PlayScene {
       if (this.footsteps.isInDanger()) {
         game.ui.stateLabel.textContent = 'DANGER!';
         game.ui.stateLabel.style.color = '#f87171';
+      } else if (!canMove) {
+        game.ui.stateLabel.textContent = 'HOLD (QUIET)';
+        game.ui.stateLabel.style.color = '#fbbf24';
       } else {
-        game.ui.stateLabel.textContent = 'PLAYING';
-        game.ui.stateLabel.style.color = '';
+        game.ui.stateLabel.textContent = 'MOVE (MASKED)';
+        game.ui.stateLabel.style.color = '#5eead4';
       }
     }
   }

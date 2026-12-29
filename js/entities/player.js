@@ -32,14 +32,16 @@ export class Player {
     this.stepDistance = 0;
   }
 
-  update(dt, input, level) {
+  update(dt, input, level, canMove = true) {
     let ix = 0;
     let iy = 0;
 
-    if (input.isKeyDown('KeyW') || input.isKeyDown('ArrowUp')) iy -= 1;
-    if (input.isKeyDown('KeyS') || input.isKeyDown('ArrowDown')) iy += 1;
-    if (input.isKeyDown('KeyA') || input.isKeyDown('ArrowLeft')) ix -= 1;
-    if (input.isKeyDown('KeyD') || input.isKeyDown('ArrowRight')) ix += 1;
+    if (canMove) {
+      if (input.isKeyDown('KeyW') || input.isKeyDown('ArrowUp')) iy -= 1;
+      if (input.isKeyDown('KeyS') || input.isKeyDown('ArrowDown')) iy += 1;
+      if (input.isKeyDown('KeyA') || input.isKeyDown('ArrowLeft')) ix -= 1;
+      if (input.isKeyDown('KeyD') || input.isKeyDown('ArrowRight')) ix += 1;
+    }
 
     if (ix !== 0 && iy !== 0) {
       const inv = 1 / Math.SQRT2;

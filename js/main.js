@@ -8,10 +8,11 @@ function bootstrap() {
   const startButton = document.getElementById('btn-start');
   const fpsLabel = document.getElementById('hud-fps');
   const stateLabel = document.getElementById('hud-state');
+  const scoreLabel = document.getElementById('hud-score');
   const noiseLabel = document.getElementById('hud-noise-label');
   const noiseBar = document.getElementById('hud-noise-bar');
 
-  const game = new Game(canvas, { fpsLabel, stateLabel, noiseLabel, noiseBar });
+  const game = new Game(canvas, { fpsLabel, stateLabel, scoreLabel, noiseLabel, noiseBar });
 
   game.states.register('menu', {
     enter() {
