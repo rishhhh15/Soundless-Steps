@@ -29,6 +29,15 @@ export class PlayScene {
   }
 
   update(dt, game) {
+    if (game.input.wasKeyPressed('KeyR')) {
+      this.enter();
+      if (game.ui.stateLabel) {
+        game.ui.stateLabel.textContent = 'PLAYING';
+        game.ui.stateLabel.style.color = '';
+      }
+      return;
+    }
+
     const noiseIntensity = this.noise.update(dt);
     this._updateNoiseHud(game.ui, noiseIntensity);
     this.footsteps.update(dt);
@@ -47,13 +56,10 @@ export class PlayScene {
       }
     }
 
-    if (this.hazards.checkCollision(this.player)) {
+    const hitHazard = this.hazards.checkCollision(this.player);
+    if (hitHazard) {
       this.stealthScore = Math.max(0, this.stealthScore - 30);
       this.player.reset(this.level.spawn.x, this.level.spawn.y);
-      if (game.ui.stateLabel) {
-        game.ui.stateLabel.textContent = 'HAZARD HIT!';
-        game.ui.stateLabel.style.color = '#f87171';
-      }
     }
 
     if (game.ui.scoreLabel) {
@@ -67,11 +73,14 @@ export class PlayScene {
         game.ui.scoreLabel.textContent = `STEALTH: ${this.stealthScore}`;
       }
       if (game.ui.stateLabel) {
-        game.ui.stateLabel.textContent = 'ESCAPED';
+        game.ui.stateLabel.textContent = 'ESCAPED (R to Restart)';
         game.ui.stateLabel.style.color = '#5eead4';
       }
     } else if (game.ui.stateLabel) {
-      if (this.footsteps.isInDanger()) {
+      if (hitHazard || this.hazards.hitCooldown > 0) {
+        game.ui.stateLabel.textContent = 'HAZARD HIT!';
+        game.ui.stateLabel.style.color = '#f87171';
+      } else if (this.footsteps.isInDanger()) {
         game.ui.stateLabel.textContent = 'DANGER!';
         game.ui.stateLabel.style.color = '#f87171';
       } else if (!canMove) {
