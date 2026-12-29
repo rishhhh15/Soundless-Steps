@@ -7,8 +7,9 @@ function bootstrap() {
   const hudOverlay = document.getElementById('hud-overlay');
   const startButton = document.getElementById('btn-start');
   const fpsLabel = document.getElementById('hud-fps');
+  const stateLabel = document.getElementById('hud-state');
 
-  const game = new Game(canvas, { fpsLabel });
+  const game = new Game(canvas, { fpsLabel, stateLabel });
 
   game.states.register('menu', {
     enter() {

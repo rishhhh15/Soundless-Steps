@@ -1,24 +1,30 @@
 import { CONFIG } from '../core/config.js';
+import { StealthLevel } from '../world/level.js';
 
 /**
- * Placeholder gameplay scene verifying movement, grid rendering, and input.
+ * Stealth gameplay scene with corridors, obstacles, escape route, and boundary collisions.
  */
 export class PlayScene {
   constructor() {
+    this.level = new StealthLevel();
     this.player = {
-      x: CONFIG.CANVAS_WIDTH / 2,
-      y: CONFIG.CANVAS_HEIGHT / 2,
+      x: this.level.spawn.x,
+      y: this.level.spawn.y,
       radius: 16,
       speed: CONFIG.PLAYER_SPEED,
     };
+    this.escaped = false;
   }
 
   enter() {
-    this.player.x = CONFIG.CANVAS_WIDTH / 2;
-    this.player.y = CONFIG.CANVAS_HEIGHT / 2;
+    this.player.x = this.level.spawn.x;
+    this.player.y = this.level.spawn.y;
+    this.escaped = false;
   }
 
   update(dt, game) {
+    if (this.escaped) return;
+
     const { input } = game;
     let dx = 0;
     let dy = 0;
@@ -37,37 +43,23 @@ export class PlayScene {
     this.player.x += dx * this.player.speed * dt;
     this.player.y += dy * this.player.speed * dt;
 
-    // Clamp to canvas bounds
-    const r = this.player.radius;
-    this.player.x = Math.max(r, Math.min(CONFIG.CANVAS_WIDTH - r, this.player.x));
-    this.player.y = Math.max(r, Math.min(CONFIG.CANVAS_HEIGHT - r, this.player.y));
+    this.level.resolveCollision(this.player);
+
+    if (this.level.isInsideEscapeZone(this.player)) {
+      this.escaped = true;
+      if (game.ui.stateLabel) {
+        game.ui.stateLabel.textContent = 'ESCAPED';
+      }
+    }
   }
 
   render(ctx) {
-    this._drawGrid(ctx);
+    this.level.render(ctx);
 
     ctx.beginPath();
     ctx.arc(this.player.x, this.player.y, this.player.radius, 0, Math.PI * 2);
-    ctx.fillStyle = '#5eead4';
+    ctx.fillStyle = this.escaped ? '#a7f3d0' : '#5eead4';
     ctx.fill();
     ctx.closePath();
-  }
-
-  _drawGrid(ctx) {
-    ctx.strokeStyle = CONFIG.GRID_COLOR;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-
-    for (let x = 0; x <= CONFIG.CANVAS_WIDTH; x += CONFIG.GRID_SIZE) {
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, CONFIG.CANVAS_HEIGHT);
-    }
-
-    for (let y = 0; y <= CONFIG.CANVAS_HEIGHT; y += CONFIG.GRID_SIZE) {
-      ctx.moveTo(0, y);
-      ctx.lineTo(CONFIG.CANVAS_WIDTH, y);
-    }
-
-    ctx.stroke();
   }
 }
