@@ -68,10 +68,33 @@ body {
 .hud-top {
   width: 100%;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   font-size: 0.875rem;
   letter-spacing: 0.08em;
   color: var(--text-muted);
+}
+
+.noise-hud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.noise-track {
+  width: 140px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+}
+
+.noise-fill {
+  width: 20%;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.08s linear, background-color 0.2s ease;
 }
 
 .panel {
