@@ -16,7 +16,7 @@ export class HazardSystem {
     this.hitCooldown = 0;
   }
 
-  reset(enableMoving = false) {
+  reset(enableMoving = false, extraMoving = false) {
     this.enableMoving = enableMoving;
     this.hitCooldown = 0;
     for (const h of this.hazards) {
@@ -30,6 +30,20 @@ export class HazardSystem {
           { x: 14 * ts, y: 7.5 * ts, baseX: 14 * ts, baseY: 7.5 * ts, rangeX: 0, rangeY: 2.2 * ts, speed: 2.1, radius: 14, phase: 1.2 },
         ]
       : [];
+
+    if (extraMoving) {
+      this.movingHazards.push({
+        x: 9.5 * ts,
+        y: 10.5 * ts,
+        baseX: 9.5 * ts,
+        baseY: 10.5 * ts,
+        rangeX: 3.0 * ts,
+        rangeY: 0,
+        speed: 2.5,
+        radius: 14,
+        phase: 0.7,
+      });
+    }
   }
 
   update(dt) {
