@@ -17,6 +17,8 @@ export class Player {
     this.angle = 0;
     this.animTime = 0;
     this.isMoving = false;
+    this.stepDistance = 0;
+    this.stepInterval = 42;
   }
 
   reset(x, y) {
@@ -27,6 +29,7 @@ export class Player {
     this.angle = 0;
     this.animTime = 0;
     this.isMoving = false;
+    this.stepDistance = 0;
   }
 
   update(dt, input, level) {
@@ -57,22 +60,37 @@ export class Player {
       this.vy = 0;
     }
 
+    const prevX = this.x;
+    const prevY = this.y;
+
     this.x += this.vx * dt;
     this.y += this.vy * dt;
 
     level.resolveCollision(this);
 
+    const movedDist = Math.hypot(this.x - prevX, this.y - prevY);
     const speedMag = Math.hypot(this.vx, this.vy);
     this.isMoving = speedMag > 10;
 
+    let stepEvent = null;
     if (this.isMoving) {
       const targetAngle = Math.atan2(this.vy, this.vx);
       const diff = Math.atan2(Math.sin(targetAngle - this.angle), Math.cos(targetAngle - this.angle));
       this.angle += diff * Math.min(1, 15 * dt);
       this.animTime += dt * (speedMag / this.speed) * 10;
+
+      this.stepDistance += movedDist;
+      if (this.stepDistance >= this.stepInterval) {
+        this.stepDistance -= this.stepInterval;
+        const loudness = Math.min(0.85, 0.28 + (speedMag / this.speed) * 0.35);
+        stepEvent = { x: this.x, y: this.y, loudness };
+      }
     } else {
       this.animTime = 0;
+      this.stepDistance = 0;
     }
+
+    return stepEvent;
   }
 
   render(ctx, escaped = false) {
